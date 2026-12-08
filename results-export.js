@@ -17,12 +17,9 @@ async function exportResultsJsonForSite(){
       return;
     }
   }catch(e){if(e.name==='AbortError')return}
-  const dataUrl='data:application/json;charset=utf-8,'+encodeURIComponent(json);
-  const a=document.createElement('a');a.href=dataUrl;a.download=name;a.target='_blank';a.rel='noopener';
-  document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);
-  const box=document.createElement('div');box.className='json-export-box';box.innerHTML=`<h3>Resultados prontos</h3><p>Se o download não aparecer, copie o conteúdo abaixo e salve como <b>${name}</b>.</p><textarea readonly>${esc(json)}</textarea><div class="actions"><button class="btn lime" id="copyResultsJson">Copiar JSON</button><button class="btn outline" id="openResultsJson">Abrir arquivo</button></div>`;
-  const modalEl=$('#modal');modalEl.innerHTML='<div class="modal-card"><div class="modal-head"><h2>Exportar resultados</h2><button class="close" data-action="close">×</button></div></div>';modalEl.querySelector('.modal-card').appendChild(box);modalEl.classList.remove('hidden');
-  $('#copyResultsJson').onclick=async()=>{try{await navigator.clipboard.writeText(json);toast('JSON copiado.');}catch(e){const t=box.querySelector('textarea');t.focus();t.select();document.execCommand('copy');toast('JSON copiado.')}};
-  $('#openResultsJson').onclick=()=>window.open(dataUrl,'_blank');
+  const url=URL.createObjectURL(file),a=document.createElement('a');
+  a.href=url;a.download=name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},3000);
+  toast('Se não baixar, toque no menu do navegador e escolha Baixar.');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.action==='resultsJson')exportResultsJsonForSite()});

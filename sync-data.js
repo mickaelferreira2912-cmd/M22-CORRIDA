@@ -1,4 +1,5 @@
 const SYNC_URL='https://xhdmobgwjokaqkwsxwdz.supabase.co';
 const SYNC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhoZG1vYmd3am9rYXFrd3N4d2R6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjQ4OTIsImV4cCI6MjExMjMwMDg5Mn0.TN9YL8uFYkf3OIYtoZCdbyShUm2-QTXN2Yr6RevtnOk';
 async function loadSyncedResults(){const session=authUser?.();if(!session?.access_token)return;try{const headers={apikey:SYNC_KEY,Authorization:`Bearer ${session.access_token}`};const q=await fetch(`${SYNC_URL}/rest/v1/m22_app_data?select=dados&user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`,{headers});if(!q.ok)return;const found=await q.json();if(!found.length||!found[0].dados)return;const remote=found[0].dados;if(remote.config&&remote.runners&&remote.results&&remote.history){state={...state,...remote,tab:state.tab};save();render();toast('Corredores, ranking e histórico sincronizados.')}}catch(e){console.warn('Sincronização indisponível',e)}}
+window.loadSyncedResults=loadSyncedResults;
 setTimeout(loadSyncedResults,500);
